@@ -1,0 +1,77 @@
+{
+  "project": "DIDENT",
+  "version": "1.0",
+  "last_updated": "2026-04-03",
+  "decisions": [
+    {
+      "id": "D-001",
+      "date": "2026-04-03",
+      "status": "accepted",
+      "category": "architecture",
+      "title": "Three-module SSI architecture",
+      "decision": "The system is split into wallet, issuer, and relying application modules, with an optional shared contracts module.",
+      "rationale": "Preserves module independence and mirrors SSI roles while staying manageable for a student-scale monorepo.",
+      "impact": [
+        "Module boundaries are explicit.",
+        "No private wallet material can be accessed by app or issuer.",
+        "Cross-module communication must use stable contracts."
+      ]
+    },
+    {
+      "id": "D-002",
+      "date": "2026-04-03",
+      "status": "accepted",
+      "category": "identity",
+      "title": "DID method and derivation",
+      "decision": "Use did:dident with method-specific identifier equal to base58btc(Ed25519 public key bytes).",
+      "rationale": "Simple deterministic DID generation without blockchain or external resolver infrastructure.",
+      "impact": [
+        "DID can be re-derived locally during authentication.",
+        "Public key transport is required in auth package.",
+        "No network DID resolution dependency in v1."
+      ]
+    },
+    {
+      "id": "D-003",
+      "date": "2026-04-03",
+      "status": "accepted",
+      "category": "credentials",
+      "title": "Simplified verifiable credential schema",
+      "decision": "Adopt a JSON credential with issuer, subject, and Ed25519 proof fields sufficient for demo verification.",
+      "rationale": "Provides practical VC behavior while avoiding over-engineering and advanced cryptographic tooling.",
+      "impact": [
+        "Issuer must sign credential payloads.",
+        "Wallet stores full credentials locally.",
+        "App can perform optional credential verification per route."
+      ]
+    },
+    {
+      "id": "D-004",
+      "date": "2026-04-03",
+      "status": "accepted",
+      "category": "authentication",
+      "title": "Challenge-response login contract",
+      "decision": "Authentication uses nonce-based challenge-response signed by wallet keys and verified by app backend.",
+      "rationale": "Enables passwordless auth with replay protection using only core signing and verification primitives.",
+      "impact": [
+        "App backend must issue short-lived challenges.",
+        "Wallet signs canonical challenge payload.",
+        "Backend rejects replayed or expired challenges."
+      ]
+    },
+    {
+      "id": "D-005",
+      "date": "2026-04-03",
+      "status": "accepted",
+      "category": "scope",
+      "title": "No blockchain and advanced crypto in v1",
+      "decision": "Exclude blockchain infra, token systems, zero-knowledge proofs, and paid dependencies from first implementation.",
+      "rationale": "Keeps implementation aligned with project constraints and student-level resources.",
+      "impact": [
+        "System remains fully local/developer-hosted.",
+        "Focus remains on SSI fundamentals.",
+        "Future features stay in future_foundations.md only."
+      ]
+    }
+  ]
+}
