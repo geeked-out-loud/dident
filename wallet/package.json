@@ -12,15 +12,16 @@
   },
   "dependencies": {
     "@dident/shared": "workspace:*",
-    "tweetnacl": "^1.0.3",
-    "bip39": "^3.1.0"
+    "base-x": "^5.0.1",
+    "bip39": "^3.1.0",
+    "tweetnacl": "^1.0.3"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
     "@types/jest": "^29.0.0",
-    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
     "jest": "^29.0.0",
     "ts-jest": "^29.0.0",
-    "ts-node": "^10.0.0"
+    "ts-node": "^10.0.0",
+    "typescript": "^5.0.0"
   }
 }
