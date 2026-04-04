@@ -1,0 +1,38 @@
+node_modules/
+dist/
+*.d.ts
+*.js
+*.d.ts.map
+*.js.map
+.DS_Store
+*.log
+.env
+.env.local
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.nyc_output
+coverage/
+
+# Cached build outputs
+build/
+.tsbuildinfo
+.cache/
+
+# IDEs
+.vs/
+vscode-settings.json*.swo
+*~
+.nyc_output
+coverage/
+
+# Cached build outputs
+build/
+.tsbuildinfo
+.cache/
+
+# IDEs
+.vs/
+vscode-settings.json

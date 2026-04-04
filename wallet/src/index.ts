@@ -1,4 +1,4 @@
-export type DidString = `did:dident:${string}`;
+import type { DidString } from "@dident/shared";
 
 export interface WalletBoundary {
   createIdentity(): Promise<{ did: DidString; publicKey: string }>;

@@ -1,4 +1,4 @@
-import type { VerifiableCredential } from "../../shared/src/contracts";
+import type { VerifiableCredential } from "@dident/shared";
 
 export interface IssuerBoundary {
   issueCredential(input: {
@@ -9,7 +9,11 @@ export interface IssuerBoundary {
 }
 
 export const issuerBoundaryPlaceholder: IssuerBoundary = {
-  async issueCredential() {
+  async issueCredential(input: {
+    subjectDid: string;
+    username: string;
+    roles: string[];
+  }) {
     throw new Error("Not implemented: issuer credential issuance");
   },
 };

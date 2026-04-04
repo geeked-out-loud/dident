@@ -98,6 +98,129 @@ Required fields:
 - Wallet signs canonical challenge payload using holder private key
 - App verifies signature and DID/public key consistency
 
+---
+
+## Monorepo Architecture (npm Workspaces)
+
+### Why a Monorepo?
+
+**Single Repository, Multiple Packages:**
+```
+dident/
+├── shared/          ← Shared types, utils, constants (all packages depend on this)
+├── wallet/          ← Identity & signing (client-side)
+├── issuer/          ← Credential issuance (server)
+├── app/
+│   ├── backend/     ← Auth & verification (server)
+│   └── frontend/    ← UI (browser)
+```
+
+### Benefits of This Structure
+
+1. **Unified Type Safety**
+   - All packages use the same `@dident/shared` types
+   - Breaking a type contract fails immediately in all 5 packages
+   - No version mismatch between packages (they're always in sync)
+   - Changes to shared utilities automatically propagate
+
+2. **Parallel Development**
+   - Each team member (M, G, J, S) works on one package independently
+   - No merge conflicts across packages (each edits their own `src/` folder)
+   - Can build/test individual packages without touching others: `npm run build -w @dident/wallet`
+   - Shared layer is locked first; downstream phases are unblocked
+
+3. **Simplified Dependency Management**
+   - All packages use same Node version, TypeScript version, Jest version
+   - No duplicate `node_modules/` per package (single root `node_modules/`)
+   - No `package-lock.json` version conflicts
+   - Single `npm install` to set up entire dev environment
+
+4. **Deterministic CI/CD**
+   - One root `build` script that compiles all 5 packages in order
+   - One root `test` script that runs tests across all packages
+   - Same TypeScript compiler settings for all (`tsconfig.json` inheritance)
+   - Reproducible outputs (same input always produces same build artifacts)
+
+5. **Clear Module Boundaries**
+   - Each package exports only what's in its `index.ts`
+   - Cross-package communication restricted to `@dident/*` imports
+   - Private modules (e.g., wallet's `crypto.ts`) stay private
+   - Type system enforces boundaries
+
+6. **Easy Onboarding**
+   - New team members clone once repository and have everything
+   - Single build/test/clean command for entire project
+   - All phases visible in one place for reference
+   - Clear phase documentation shows what to implement and where
+
+### Why NOT Multiple Separate Repos?
+
+| Problem | Single Repo Monorepo | Multiple Repos |
+|---------|----------------------|-----------------|
+| Type Safety | ✅ Single version of @dident/shared | ❌ Version mismatches in npm registry |
+| Dependencies | ✅ One `node_modules/`, single versions | ❌ 5× `node_modules/`, potential conflicts |
+| Coordination | ✅ One PR/commit for full feature | ❌ 5 PRs to coordinate, merge delays |
+| Onboarding | ✅ One clone, one install | ❌ 5 clones, 5 installs, 5 setups |
+| Refactoring | ✅ Rename utility → all uses update instantly | ❌ Must bump version in registry, wait for updates |
+| Testing | ✅ Full integration in one build | ❌ Must publish each package to test integration |
+
+### How This Works in Practice
+
+**Shared Layer (Phase 1):**
+```bash
+# M completes shared/ with all utilities locked
+npm run build && npm run test
+→ Everything compiles, 16/16 tests pass ✅
+```
+
+**Wallet Phase (Phase 2):**
+```bash
+# G can immediately start because @dident/shared is locked
+npm run build -w @dident/wallet
+→ TypeScript finds types automatically via path mappings
+→ Uses latest shared utilities without version bump
+```
+
+**Issuer Phase (Phase 3):**
+```bash
+# J works in parallel with G—both use same shared layer
+npm run build -w @dident/issuer
+→ Both import from @dident/shared (same version, always)
+```
+
+**Backend Phase (Phase 4):**
+```bash
+# S waits for G & J to complete their implementations
+# Then integrates wallet + issuer in one shot
+npm run build -w @dident/app-backend
+→ Wallet signing works (G done)
+→ Issuer API works (J done)
+→ Integration happens cleanly
+```
+
+**Final Integration:**
+```bash
+npm run build && npm run test
+→ All 5 packages compile
+→ All tests pass
+→ System is production-ready
+```
+
+### Trade-offs
+
+**Monorepo Advantages:**
+- ✅ Type safety
+- ✅ Easy refactoring
+- ✅ Simpler onboarding
+- ✅ Deterministic builds
+
+**Monorepo Challenges:**
+- ⚠️ CI/CD config more complex (but we handle it)
+- ⚠️ One package error can block builds (but enforces code quality)
+- ⚠️ Not everyone knows TypeScript path mappings (documented in BUILD_AND_TEST.md)
+
+For an academic project with 4 team members building tightly-coupled SSI components, the monorepo wins decisively: you get unified types, parallel development, and deterministic integration.
+
 Verification must reject:
 - expired challenge
 - replayed `challengeId`

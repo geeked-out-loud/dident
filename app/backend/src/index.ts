@@ -1,4 +1,4 @@
-import type { AuthChallenge, AuthSignaturePackage } from "../../../shared/src/contracts";
+import type { AuthChallenge, AuthSignaturePackage } from "@dident/shared";
 
 export interface AppBackendBoundary {
   createChallenge(did: string): Promise<AuthChallenge>;

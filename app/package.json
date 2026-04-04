@@ -1,0 +1,16 @@
+{
+  "name": "@dident/app",
+  "version": "1.0.0",
+  "description": "DIDENT Forum App - Backend and frontend",
+  "type": "module",
+  "scripts": {
+    "build": "npm run build -w app-backend && npm run build -w app-frontend",
+    "test": "npm test -w app-backend && npm test -w app-frontend",
+    "dev": "npm run dev -w app-backend & npm run dev -w app-frontend",
+    "clean": "npm run clean -w app-backend && npm run clean -w app-frontend"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ]
+}
