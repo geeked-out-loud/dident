@@ -2,7 +2,10 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "rootDir": "../..",
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "types": ["node"],
+    "lib": ["ES2020", "DOM"],
+    "module": "ESNext"
   },
   "include": ["src/**/*"],
   "exclude": ["dist", "node_modules", "tests", "**/*.test.ts"]

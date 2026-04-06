@@ -7,8 +7,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc",
-    "test": "jest",
-    "dev": "ts-node src/index.ts",
+    "test": "jest --config ../../jest.config.js",
+    "dev": "tsx -e \"import('./src/index.ts').then((m)=>m.startBackendServer())\"",
     "clean": "node --eval \"require('fs').rmSync('./dist', { recursive: true, force: true })\""
   },
   "dependencies": {
