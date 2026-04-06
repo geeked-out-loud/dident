@@ -5,7 +5,10 @@ import {
   type DidString,
   type VerifiableCredential,
 } from "@dident/shared";
+import { existsSync } from "fs";
+import path from "path";
 import express, { type Express, type Request, type Response } from "express";
+import { fileURLToPath } from "url";
 import { AuthService } from "./auth";
 import { ChallengeManager } from "./challenge";
 import { CredentialVerifier } from "./credentials";
@@ -43,6 +46,23 @@ interface IssueCredentialRequestBody {
   userDid?: string;
   username?: string;
   roles?: string[];
+}
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+
+function resolveFrontendStaticDir(): string | null {
+  const candidateDirs = [
+    path.resolve(currentDir, "../../frontend/src"),
+    path.resolve(currentDir, "../../frontend/dist"),
+  ];
+
+  for (const candidateDir of candidateDirs) {
+    if (existsSync(path.join(candidateDir, "index.html"))) {
+      return candidateDir;
+    }
+  }
+
+  return null;
 }
 
 export function createBackendServices(): BackendServices {
@@ -207,6 +227,12 @@ export function registerBackendRoutes(app: Express, services: BackendServices): 
 export function createBackendApp(services: BackendServices): Express {
   const app = express();
   app.use(express.json());
+
+  const frontendStaticDir = resolveFrontendStaticDir();
+  if (frontendStaticDir) {
+    app.use(express.static(frontendStaticDir));
+  }
+
   registerBackendRoutes(app, services);
   return app;
 }

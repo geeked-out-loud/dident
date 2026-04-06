@@ -1,6 +1,8 @@
 node_modules/
 dist/
 *.d.ts
+!app/backend/src/express-shim.d.ts
+!issuer/src/express-shim.d.ts
 *.js
 *.d.ts.map
 *.js.map

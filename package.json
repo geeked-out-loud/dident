@@ -2,19 +2,21 @@
   "name": "dident",
   "version": "1.0.0",
   "description": "Self-Sovereign Identity Platform",
+  "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run build -w @dident/shared && npm run build -w @dident/wallet && npm run build -w @dident/issuer && npm run build -w @dident/app-backend && npm run build -w @dident/app-frontend",
+    "build": "tsc -b",
     "test": "jest",
     "test:all": "npm run test -w @dident/shared && npm run test -w @dident/wallet && npm run test -w @dident/issuer && npm run test -w @dident/app-backend && npm run test -w @dident/app-frontend",
-    "dev": "npm run dev -w @dident/issuer & npm run dev -w @dident/app-backend",
+    "dev": "concurrently -k -n ISSUER,BACKEND \"npm:dev:issuer\" \"npm:dev:backend\"",
+    "dev:issuer": "npm run dev -w @dident/issuer",
+    "dev:backend": "npm run dev -w @dident/app-backend",
     "clean": "npm run clean -w @dident/shared && npm run clean -w @dident/wallet && npm run clean -w @dident/issuer && npm run clean -w @dident/app-backend && npm run clean -w @dident/app-frontend"
   },
   "workspaces": [
     "shared",
     "wallet",
     "issuer",
-    "app",
     "app/backend",
     "app/frontend"
   ],
@@ -24,7 +26,9 @@
     "typescript": "^5.0.0",
     "jest": "^29.0.0",
     "ts-node": "^10.0.0",
-    "ts-jest": "^29.0.0"
+    "ts-jest": "^29.0.0",
+    "tsx": "^4.19.2",
+    "concurrently": "^9.0.1"
   },
   "dependencies": {
     "tweetnacl": "^1.0.3",

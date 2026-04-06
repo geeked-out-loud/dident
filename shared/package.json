@@ -12,7 +12,7 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -b",
     "test": "jest --config ../jest.config.js",
     "clean": "node --eval \"require('fs').rmSync('./dist', { recursive: true, force: true })\""
   },

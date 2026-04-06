@@ -1,12 +1,15 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "rootDir": "../..",
+    "composite": true,
+    "rootDir": "./src",
     "outDir": "./dist",
+    "tsBuildInfoFile": "./dist/.tsbuildinfo",
     "types": ["node"],
     "lib": ["ES2020", "DOM"],
     "module": "ESNext"
   },
+  "references": [{ "path": "../../shared" }, { "path": "../../issuer" }],
   "include": ["src/**/*"],
   "exclude": ["dist", "node_modules", "tests", "**/*.test.ts"]
 }

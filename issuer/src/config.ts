@@ -6,13 +6,9 @@ import {
   type DidString,
 } from "@dident/shared";
 
-function generateIssuerKeyMaterial(): { publicKey: string; privateKey: string } {
-  const keyPair = nacl.sign.keyPair();
-  return {
-    publicKey: encodeBase58btc(Buffer.from(keyPair.publicKey)),
-    privateKey: encodeBase58btc(Buffer.from(keyPair.secretKey)),
-  };
-}
+// Stable demo fallback keypair so backend and issuer stay in sync across processes.
+const DEMO_ISSUER_PRIVATE_KEY =
+  "4N9EeiMG6MACEEpcoxNxiGMaetw9zgbFxGDqrwJba1xPkrVvBDgGx7FCBfEaK7JePdymjYQXF9VQafeLiuJFoaHG";
 
 function derivePublicKeyFromPrivate(privateKey: string): string {
   const privateKeyBytes = decodeBase58btc(privateKey);
@@ -23,13 +19,11 @@ function derivePublicKeyFromPrivate(privateKey: string): string {
   return encodeBase58btc(Buffer.from(keyPair.publicKey));
 }
 
-const generated = generateIssuerKeyMaterial();
-
 const configuredPrivateKey = process.env.ISSUER_PRIVATE_KEY;
 const configuredPublicKey = process.env.ISSUER_PUBLIC_KEY;
 const configuredDid = process.env.ISSUER_DID;
 
-export const ISSUER_PRIVATE_KEY = configuredPrivateKey ?? generated.privateKey;
+export const ISSUER_PRIVATE_KEY = configuredPrivateKey ?? DEMO_ISSUER_PRIVATE_KEY;
 export const ISSUER_PUBLIC_KEY =
   configuredPublicKey ?? derivePublicKeyFromPrivate(ISSUER_PRIVATE_KEY);
 export const ISSUER_DID =

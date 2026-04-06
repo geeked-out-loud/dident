@@ -6,12 +6,12 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -b",
     "test": "jest --config ../jest.config.js",
     "clean": "node --eval \"require('fs').rmSync('./dist', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@dident/shared": "workspace:*",
+    "@dident/shared": "file:../shared",
     "base-x": "^5.0.1",
     "bip39": "^3.1.0",
     "tweetnacl": "^1.0.3"

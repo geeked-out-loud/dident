@@ -1,4 +1,12 @@
 {
+  "files": [],
+  "references": [
+    { "path": "./shared" },
+    { "path": "./wallet" },
+    { "path": "./issuer" },
+    { "path": "./app/backend" },
+    { "path": "./app/frontend" }
+  ],
   "compilerOptions": {
     "target": "ES2020",
     "module": "ES2020",
@@ -11,15 +19,6 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "paths": {
-      "@dident/shared": ["./shared/src"],
-      "@dident/wallet": ["./wallet/src"],
-      "@dident/issuer": ["./issuer/src"],
-      "@dident/app-backend": ["./app/backend/src"],
-      "@dident/app-frontend": ["./app/frontend/src"]
-    }
-  },
-  "exclude": ["node_modules", "dist", "**/*.test.ts"],
-  "include": ["shared/src/**/*", "wallet/src/**/*", "issuer/src/**/*", "app/backend/src/**/*", "app/frontend/src/**/*"]
+    "allowSyntheticDefaultImports": true
+  }
 }
