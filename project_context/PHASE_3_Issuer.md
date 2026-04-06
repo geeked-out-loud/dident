@@ -1,6 +1,6 @@
 # Phase 3: Issuer Service
 
-**Status**: Depends on Phase 1  
+**Status**: ✅ COMPLETE (Implemented locally, 2026-04-06)  
 **Duration**: ~3-4 hours  
 **Complexity**: Moderate, independent scope
 
@@ -77,12 +77,12 @@ Phase 3 implements the issuer service responsible for creating and signing verif
 
 ## Success Criteria
 
-- [ ] Can create a VerifiableCredential with required fields
-- [ ] Credential proof is a valid Ed25519 signature
-- [ ] Credentials can be verified using issuer's public key
-- [ ] API endpoint accepts valid requests and rejects invalid ones
-- [ ] Multiple credentials have unique IDs and timestamps
-- [ ] Issuer's public key can be retrieved for verification
+- [x] Can create a VerifiableCredential with required fields
+- [x] Credential proof is a valid Ed25519 signature
+- [x] Credentials can be verified using issuer's public key
+- [x] API endpoint accepts valid requests and rejects invalid ones
+- [x] Multiple credentials have unique IDs and timestamps
+- [x] Issuer's public key can be retrieved for verification
 
 ---
 
@@ -207,31 +207,33 @@ You are implementing Phase 3 of the DIDENT SSI platform.
 
 After implementation, please fill out:
 
-- [ ] Issuer can issue VerifiableCredentials
-- [ ] Credentials contain all required fields per schema
-- [ ] Credentials are validly signed with Ed25519
-- [ ] Credentials can be verified using issuer's public key
-- [ ] API endpoint works and enforces schema validation
-- [ ] Multiple credentials are unique (IDs and timestamps differ)
-- [ ] Issuer's public key is retrievable
-- [ ] All tests pass
+- [x] Issuer can issue VerifiableCredentials
+- [x] Credentials contain all required fields per schema
+- [x] Credentials are validly signed with Ed25519
+- [x] Credentials can be verified using issuer's public key
+- [x] API endpoint works and enforces schema validation
+- [x] Multiple credentials are unique (IDs and timestamps differ)
+- [x] Issuer's public key is retrievable
+- [x] All tests pass
 
 **Known Issues or Decisions Made**:
-(Please document any deviations or design decisions here)
+- Stable canonical signing payload implemented with recursive key sorting to ensure deterministic signatures.
+- Issuer timestamp generation is monotonic per issuer instance so back-to-back credentials have unique issuance/proof timestamps.
+- Runtime key material can be supplied through `ISSUER_PRIVATE_KEY`, `ISSUER_PUBLIC_KEY`, and `ISSUER_DID`, otherwise generated at startup for development.
 
 **Files Created**:
-- [ ] issuer/src/issuer.ts
-- [ ] issuer/src/crypto.ts
-- [ ] issuer/src/api.ts
-- [ ] issuer/src/config.ts
-- [ ] issuer/src/index.ts (updated)
-- [ ] issuer/tests/issuer.test.ts
+- [x] issuer/src/issuer.ts
+- [x] issuer/src/crypto.ts
+- [x] issuer/src/api.ts
+- [x] issuer/src/config.ts
+- [x] issuer/src/index.ts (updated)
+- [x] issuer/tests/issuer.test.ts
 
 **Dependencies Added**:
-- [ ] Express or similar HTTP framework
-- [ ] tweetnacl.js (or equivalent)
-- [ ] Jest (or equivalent test framework)
+- [x] Express or similar HTTP framework
+- [x] tweetnacl.js (or equivalent)
+- [x] Jest (or equivalent test framework)
 
 **Next Phase Readiness**:
-- [ ] Can Phase 4 (App Backend) start? (confirm issuer API works)
-- [ ] Is issuer public key easily retrievable by other services?
+- [x] Can Phase 4 (App Backend) start? (confirm issuer API works)
+- [x] Is issuer public key easily retrievable by other services?
