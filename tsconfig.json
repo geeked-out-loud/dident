@@ -10,16 +10,14 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
-    "downlevelIteration": true,
-    "baseUrl": ".",
     "paths": {
-      "@dident/shared": ["shared/src"],
-      "@dident/wallet": ["wallet/src"],
-      "@dident/issuer": ["issuer/src"],
-      "@dident/app-backend": ["app/backend/src"],
-      "@dident/app-frontend": ["app/frontend/src"]
+      "@dident/shared": ["./shared/src"],
+      "@dident/wallet": ["./wallet/src"],
+      "@dident/issuer": ["./issuer/src"],
+      "@dident/app-backend": ["./app/backend/src"],
+      "@dident/app-frontend": ["./app/frontend/src"]
     }
   },
   "exclude": ["node_modules", "dist", "**/*.test.ts"],
