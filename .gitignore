@@ -17,6 +17,7 @@ dist/
 *~
 .nyc_output
 coverage/
+app/backend/data/
 
 # Cached build outputs
 build/

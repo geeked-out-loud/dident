@@ -52,9 +52,10 @@ Constraints:
 ## Data Flow
 
 1. User creates identity → wallet
-2. Issuer generates credential → wallet stores
-3. App requests login → wallet signs challenge
-4. App verifies → grants access
+2. App requests login challenge → wallet signs challenge
+3. App verifies signature and issues session token
+4. Issuer generates credential → app verifies and persists credential metadata
+5. App can revoke credential and block future verification for revoked IDs
 
 ---
 
@@ -257,80 +258,20 @@ Verification must reject:
 
 ## Limitations
 
+- Single trusted issuer in v1
 - No decentralized storage (IPFS not required initially)
-- No multi-issuer trust network
-- No revocation registry
+- No cross-application trust registry or federation
+- Revocation is local to the app backend database (not globally distributed)
 
 ## Repository Structure
 
-The project is organized into three primary modules:
+The implemented monorepo packages are:
 
-### 1. Wallet (Client Identity Layer)
-
-Responsibilities:
-- Identity generation (DID)
-- Key management
-- Credential storage
-- Signing operations
-
-Structure:
-wallet/
-├── app/                # UI layer (pages, components)
-├── core/               # identity logic (DID, key handling)
-├── credentials/        # credential storage & handling
-├── crypto/             # signing & verification utilities
-├── state/              # client-side state management
-└── utils/              # helpers
-
----
-
-### 2. Issuer Service
-
-Responsibilities:
-- Create and sign credentials
-- Act as trusted authority
-
-Structure:
-issuer/
-├── routes/             # API endpoints
-├── controllers/        # request handling
-├── services/           # credential generation logic
-├── crypto/             # signing logic
-├── models/             # credential schemas
-└── config/             # environment setup
-
----
-
-### 3. Relying Application (Forum)
-
-Responsibilities:
-- Authenticate users via wallet
-- Verify credentials
-- Provide application features (posts, interactions)
-
-Structure:
-app/
-├── frontend/
-│   ├── pages/          # Next.js routes
-│   ├── components/     # UI components
-│   ├── hooks/          # wallet interaction hooks
-│   └── services/       # API calls
-│
-├── backend/
-│   ├── routes/         # API routes
-│   ├── controllers/    # logic handlers
-│   ├── services/       # auth + verification logic
-│   ├── models/         # DB schemas
-│   └── middleware/     # request processing
-
----
-
-### Shared (Optional)
-
-shared/
-├── types/              # shared interfaces
-├── constants/          # common constants
-└── utils/              # reusable utilities
+1. `shared/` - contracts, constants, deterministic helpers
+2. `wallet/` - DID identity management and challenge signing
+3. `issuer/` - credential issuance and signing API
+4. `app/backend/` - auth/session/credential verification, revocation, persistence
+5. `app/frontend/` - minimal browser demo for end-to-end flow
 
 ---
 

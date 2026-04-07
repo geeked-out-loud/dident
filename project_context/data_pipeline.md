@@ -53,6 +53,11 @@ Verification rules:
 
 Output:
 - Authentication success/failure
+- Session token (on success)
+
+Session validation contract:
+- Request: `{ token }`
+- Response: `{ valid: boolean, user?: User }`
 
 ---
 
@@ -93,10 +98,27 @@ Verification checks:
 - Issuer DID is trusted (single configured issuer in v1)
 - Credential proof signature verifies against issuer public key
 - Credential subject DID matches authenticated DID when required by route
-- Optional expiration check if `expirationDate` is present
+- Expiration check if `expirationDate` is present
+- Revocation check against app backend revocation registry (SQLite table)
 
 Output:
 - Trust decision (valid/invalid)
+
+Persistence side-effects:
+- Verified credentials are persisted in app backend storage
+- User roles are updated from verified credential subject roles
+
+---
+
+## Credential Revocation Flow
+
+1. Authenticated user calls revoke endpoint
+2. App backend marks credential ID as revoked in storage
+3. Future credential verification for that ID returns invalid
+
+Revocation contract:
+- Request: `{ credentialId, reason? }` with bearer token
+- Response: `{ revoked: true }` or `{ revoked: false, reason }`
 
 ---
 
@@ -111,6 +133,6 @@ Output:
 
 ## Limitations
 
-- No credential revocation
-- No expiration enforcement initially
+- Revocation scope is app-local (not globally federated)
+- Audit logs are stored but not yet exposed through a query API
 - No privacy-preserving proofs (ZK)

@@ -1,7 +1,7 @@
 # Phase 4: App Backend (Integration & Verification)
 
-**Status**: ✅ COMPLETE (Backend implemented locally, 2026-04-06)  
-**Duration**: ~5-6 hours  
+**Status**: ✅ COMPLETE (Backend + persistence/security modules, 2026-04-07)  
+**Duration**: ~7-8 hours cumulative  
 **Complexity**: High, integration point
 
 ---
@@ -9,6 +9,12 @@
 ## Overview
 
 Phase 4 implements the relying application backend, which is the integration point that ties together wallet, issuer, and application logic. This phase handles challenge-response authentication, credential verification, and forum user management.
+
+As of 2026-04-07, this phase also includes BTech-minimal production-style modules:
+- SQLite persistence for users, sessions, credentials, revocations, and audit logs
+- Credential revocation endpoint and verification blocking for revoked IDs
+- Route-level rate limiting on auth and credential APIs
+- Startup environment validation checks
 
 ---
 
@@ -38,6 +44,7 @@ Phase 4 implements the relying application backend, which is the integration poi
    - Create session tokens
    - Store minimal user profile (DID, username, roles)
    - Manage session lifecycle
+  - Persist users and sessions in SQLite
 
 5. **Forum API Foundation**
    - Setup basic routes for posts, comments
@@ -48,6 +55,11 @@ Phase 4 implements the relying application backend, which is the integration poi
    - Call issuer API to issue credentials (first-time user)
    - Expose wallet bridge contract endpoints
    - Server as the bridge between wallet and app
+
+7. **Security & Operational Modules (BTech-Real v1)**
+  - Add fixed-window rate limit middleware for key endpoints
+  - Add audit event logging for auth and credential operations
+  - Validate required/optional environment values at startup
 
 ---
 
@@ -93,7 +105,7 @@ Phase 4 implements the relying application backend, which is the integration poi
    - `getOrCreateUser(did: DidString, username: string): User`
    - `getUserByDid(did: DidString): User | null`
    - `updateUserRoles(did: DidString, roles: string[]): void` (for credential verification)
-   - In-memory user store for v1 (no database yet)
+  - Use repository-backed storage (SQLite in runtime, in-memory fallback in tests)
 
 5. Create [app/backend/src/api.ts](../../app/backend/src/api.ts):
    - `POST /auth/challenge` → Create auth challenge
@@ -361,6 +373,14 @@ You are implementing Phase 4 of the DIDENT SSI platform.
       10. POST /credentials/verify with credential
       11. Verify credential and user roles updated
 
+12. Add persistence/security modules:
+    - [app/backend/src/storage.ts](../../app/backend/src/storage.ts) for SQLite repositories and schema
+    - [app/backend/src/credential-service.ts](../../app/backend/src/credential-service.ts) for issue/verify/revoke orchestration
+    - [app/backend/src/audit.ts](../../app/backend/src/audit.ts) for audit logging
+    - [app/backend/src/rate-limit.ts](../../app/backend/src/rate-limit.ts) for endpoint throttling
+    - [app/backend/src/env-validation.ts](../../app/backend/src/env-validation.ts) for startup env checks
+    - [app/backend/tests/env-validation.test.ts](../../app/backend/tests/env-validation.test.ts)
+
 **Key Integration Points**:
 - ChallengeManager: singleton, shared across requests
 - AuthService: stateless, uses ChallengeManager
@@ -387,43 +407,57 @@ You are implementing Phase 4 of the DIDENT SSI platform.
 
 After implementation, please fill out:
 
-- [ ] Challenges are created with proper TTL and nonces
-- [ ] Challenge expiration is enforced
-- [ ] Replay protection prevents reuse of same challenge
-- [ ] Signature verification works and matches wallet signing
-- [ ] DID and public key consistency check passes
-- [ ] Session tokens are issued and validated
-- [ ] Users are created and retrieved
-- [ ] Credentials can be verified with issuer public key
-- [ ] Authentication middleware works
-- [ ] Credential verification middleware works
-- [ ] E2E test passes (wallet + backend + issuer)
-- [ ] All unit tests pass
+- [x] Challenges are created with proper TTL and nonces
+- [x] Challenge expiration is enforced
+- [x] Replay protection prevents reuse of same challenge
+- [x] Signature verification works and matches wallet signing
+- [x] DID and public key consistency check passes
+- [x] Session tokens are issued and validated
+- [x] Users are created and retrieved
+- [x] Credentials can be verified with issuer public key
+- [x] Authentication middleware works
+- [x] Credential verification middleware works
+- [x] E2E test passes (wallet + backend + issuer)
+- [x] All unit tests pass
+- [x] SQLite persistence enabled for users/sessions/credentials/revocations/audit
+- [x] Credential revocation endpoint implemented and validated
+- [x] Rate limiting applied to auth and credential endpoints
+- [x] Environment validation runs at startup
 
 **Known Issues or Decisions Made**:
-(Please document any deviations or design decisions here)
+- Runtime direct dist execution is not required for this project; standard runtime path is `npm run dev`.
+- Credential revocation scope is local to backend persistence and intentionally not federated.
+- Rate limiting uses in-memory buckets (sufficient for single-instance student deployment).
 
 **Files Created**:
-- [ ] app/backend/src/challenge.ts
-- [ ] app/backend/src/auth.ts
-- [ ] app/backend/src/credentials.ts
-- [ ] app/backend/src/user.ts
-- [ ] app/backend/src/api.ts
-- [ ] app/backend/src/issuer-client.ts
-- [ ] app/backend/src/middleware.ts
-- [ ] app/backend/src/config.ts
-- [ ] app/backend/src/index.ts (updated)
-- [ ] app/backend/tests/auth.test.ts
-- [ ] app/backend/tests/e2e.test.ts
+- [x] app/backend/src/challenge.ts
+- [x] app/backend/src/auth.ts
+- [x] app/backend/src/credentials.ts
+- [x] app/backend/src/user.ts
+- [x] app/backend/src/api.ts
+- [x] app/backend/src/issuer-client.ts
+- [x] app/backend/src/middleware.ts
+- [x] app/backend/src/config.ts
+- [x] app/backend/src/index.ts (updated)
+- [x] app/backend/tests/auth.test.ts
+- [x] app/backend/tests/e2e.test.ts
+- [x] app/backend/src/storage.ts
+- [x] app/backend/src/credential-service.ts
+- [x] app/backend/src/audit.ts
+- [x] app/backend/src/rate-limit.ts
+- [x] app/backend/src/env-validation.ts
+- [x] app/backend/tests/env-validation.test.ts
 
 **Dependencies Added**:
-- [ ] Express.js
-- [ ] jsonwebtoken (JWT handling)
-- [ ] uuid (ID generation)
-- [ ] Jest (or equivalent)
+- [x] Express.js
+- [x] jsonwebtoken (JWT handling)
+- [x] uuid (ID generation)
+- [x] better-sqlite3 (SQLite persistence)
+- [x] Jest (or equivalent)
 
 **Integration Status**:
-- [ ] Wallet signing works with backend verification
-- [ ] Issuer credentials can be verified by backend
-- [ ] Session management works end-to-end
-- [ ] All three modules (wallet, issuer, app) communicate correctly
+- [x] Wallet signing works with backend verification
+- [x] Issuer credentials can be verified by backend
+- [x] Session management works end-to-end
+- [x] All three modules (wallet, issuer, app) communicate correctly
+- [x] Credential lifecycle works end-to-end (issue -> verify -> revoke -> reject)

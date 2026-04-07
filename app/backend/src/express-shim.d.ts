@@ -5,11 +5,15 @@ declare module "express" {
     params: TParams;
     body: TReqBody;
     headers: Record<string, string | undefined>;
+    query: Record<string, string | string[] | undefined>;
+    url: string;
   }
 
   interface Response {
     status(code: number): Response;
     json(body: unknown): Response;
+    send(body: string): Response;
+    type(contentType: string): Response;
   }
 
   type RequestHandler = (

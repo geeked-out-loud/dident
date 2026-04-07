@@ -2,11 +2,14 @@ import type { AuthChallenge, AuthSignaturePackage, DidString } from "@dident/sha
 import type { Server } from "express";
 import { createBackendApp, createBackendServices } from "./api";
 import { APP_BACKEND_PORT } from "./config";
+import { validateBackendEnvironment } from "./env-validation";
 
 export interface AppBackendBoundary {
   createChallenge(did: string): Promise<AuthChallenge>;
   verifyAuthentication(input: AuthSignaturePackage): Promise<{ authenticated: boolean }>;
 }
+
+validateBackendEnvironment();
 
 export const backendServices = createBackendServices();
 const app = createBackendApp(backendServices);

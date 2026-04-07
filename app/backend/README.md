@@ -1,21 +1,27 @@
 # @dident/app-backend
 
-DIDENT App Backend - Authentication verification and forum API.
+DIDENT Identity Provider (IdP) backend - authentication and credential services.
 
 ## Responsibilities
 
 - Create and manage authentication challenges
 - Verify wallet signatures
 - Issue and validate session tokens
-- Verify VerifiableCredentials
-- Manage user profiles and sessions
-- Provide forum API
+- Issue and verify VerifiableCredentials
+- Persist users, sessions, credentials, and revocations (SQLite)
+- Record auth and credential audit events
+- Apply route-level rate limiting for auth and credential endpoints
+- Provide reusable IdP APIs for consumer applications
 
 ## Key Modules (Phase 4 - Hardest)
 
 - **challenge.ts**: Challenge lifecycle and replay protection
 - **auth.ts**: Signature verification and session management
 - **credentials.ts**: Credential verification
+- **credential-service.ts**: Credential issue/verify/revoke orchestration
+- **storage.ts**: SQLite repositories and schema
+- **audit.ts**: Audit log writer service
+- **rate-limit.ts**: In-memory fixed-window rate limiter middleware
 - **user.ts**: User storage and retrieval
 - **api.ts**: Express HTTP endpoints
 - **middleware.ts**: Express middleware for auth and credentials
@@ -70,12 +76,26 @@ Copy the "Starter Prompt for Coding Agent" from PHASE_4_AppBackend.md and run it
 
 **Default port**: 3000
 
-**Endpoints**:
-- `POST /auth/challenge` - Create challenge
-- `POST /auth/verify` - Verify signature and issue session
-- `POST /auth/session` - Validate session token
-- `POST /credentials/verify` - Verify credential
-- `GET /me` - Get authenticated user
+**Primary IdP Endpoints**:
+- `GET /idp/.well-known/dident-idp` - IdP discovery metadata
+- `POST /idp/auth/challenge` - Create challenge
+- `POST /idp/auth/verify` - Verify signature and issue session
+- `POST /idp/auth/session` - Validate session token
+- `POST /idp/credentials/issue` - Issue credential via issuer and persist
+- `POST /idp/credentials/verify` - Verify credential (signature + expiry + subject + revocation)
+- `POST /idp/credentials/revoke` - Revoke persisted credential
+- `GET /idp/me` - Get authenticated user profile
+
+**Ops Browser Endpoints**:
+- `GET /` - Simple runtime page for status + audit visibility
+- `GET /ops/status` - Service status summary
+- `GET /ops/audits?limit=80` - Recent audit events
+
+## Authorization Boundary
+
+- DIDENT backend provides identity and credential trust services.
+- Consumer applications define their own business permissions/roles and enforce authorization.
+- Role values in credentials should be treated as consumer-defined claims, not hardcoded global permissions.
 
 ## Dependencies
 

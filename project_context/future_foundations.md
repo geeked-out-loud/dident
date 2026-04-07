@@ -10,9 +10,10 @@
 - Multiple trusted entities issuing credentials
 - Introduces trust graph
 
-### 3. Credential Revocation
-- Ability to invalidate credentials
-- Requires registry or status endpoint
+### 3. Advanced Revocation Model
+- Cross-service or issuer-hosted revocation status checks
+- Revocation list signatures and sync strategy
+- Time-bounded suspension and reinstatement policies
 
 ### 4. Zero-Knowledge Proofs
 - Share claims without revealing full data
@@ -28,6 +29,8 @@
 
 - Stateless authentication already scalable
 - Credential verification cost increases with complexity
+- Audit log growth requires retention and archival strategy
+- In-memory rate limiter should move to shared/distributed store in multi-instance deployments
 
 ---
 

@@ -1,8 +1,10 @@
 import { AddressInfo } from "net";
 import { type AuthChallenge } from "../../../shared/src/index";
+import { createIssuerApp, issuer } from "../../../issuer/src/index";
 import { wallet } from "../../../wallet/src/index";
 import { clearIdentity } from "../../../wallet/src/identity";
 import { createBackendApp, createBackendServices } from "../src/api";
+import { IssuerClient } from "../src/issuer-client";
 
 describe("App Backend E2E", () => {
   beforeEach(() => {
@@ -10,12 +12,21 @@ describe("App Backend E2E", () => {
   });
 
   it("runs full challenge -> sign -> verify -> session -> /me flow", async () => {
-    const services = createBackendServices();
-    const app = createBackendApp(services);
-    const server = app.listen(0);
+    const issuerApp = createIssuerApp(issuer);
+    const issuerServer = issuerApp.listen(0);
+    let backendServer: ReturnType<typeof issuerApp.listen> | null = null;
 
     try {
-      const address = server.address() as AddressInfo;
+      const issuerAddress = issuerServer.address() as AddressInfo;
+      const issuerBaseUrl = `http://127.0.0.1:${issuerAddress.port}`;
+      const services = createBackendServices({
+        dbPath: ":memory:",
+        issuerClient: new IssuerClient(issuerBaseUrl),
+      });
+      const app = createBackendApp(services);
+      backendServer = app.listen(0);
+
+      const address = backendServer.address() as AddressInfo;
       const baseUrl = `http://127.0.0.1:${address.port}`;
 
       const identity = await wallet.createIdentity();
@@ -80,9 +91,89 @@ describe("App Backend E2E", () => {
       expect(meResponse.status).toBe(200);
       const meBody = (await meResponse.json()) as { did: string };
       expect(meBody.did).toBe(identity.did);
+
+      const issueResponse = await fetch(`${baseUrl}/credentials/issue`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          userDid: identity.did,
+          username: "e2e-user",
+          roles: ["member", "writer"],
+        }),
+      });
+
+      expect(issueResponse.status).toBe(200);
+      const issuedCredential = (await issueResponse.json()) as {
+        id: string;
+      };
+      expect(issuedCredential.id).toBeTruthy();
+
+      const verifyCredentialResponse = await fetch(`${baseUrl}/credentials/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          credential: issuedCredential,
+          userDid: identity.did,
+        }),
+      });
+
+      expect(verifyCredentialResponse.status).toBe(200);
+      const verifyCredentialBody = (await verifyCredentialResponse.json()) as {
+        verified: boolean;
+        roles: string[];
+      };
+      expect(verifyCredentialBody.verified).toBe(true);
+      expect(verifyCredentialBody.roles).toEqual(["member", "writer"]);
+
+      const revokeResponse = await fetch(`${baseUrl}/credentials/revoke`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${verifyBody.sessionToken}`,
+        },
+        body: JSON.stringify({
+          credentialId: issuedCredential.id,
+          reason: "e2e-revocation-check",
+        }),
+      });
+
+      expect(revokeResponse.status).toBe(200);
+      const revokeBody = (await revokeResponse.json()) as { revoked: boolean };
+      expect(revokeBody.revoked).toBe(true);
+
+      const verifyRevokedResponse = await fetch(`${baseUrl}/credentials/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          credential: issuedCredential,
+          userDid: identity.did,
+        }),
+      });
+
+      expect(verifyRevokedResponse.status).toBe(200);
+      const verifyRevokedBody = (await verifyRevokedResponse.json()) as {
+        verified: boolean;
+        roles: string[];
+        reason?: string;
+      };
+      expect(verifyRevokedBody.verified).toBe(false);
+      expect(verifyRevokedBody.roles).toEqual([]);
+      expect(verifyRevokedBody.reason).toContain("revoked");
     } finally {
+      if (backendServer) {
+        await new Promise<void>((resolve, reject) => {
+          backendServer?.close((error?: Error) => {
+            if (error) {
+              reject(error);
+              return;
+            }
+            resolve();
+          });
+        });
+      }
+
       await new Promise<void>((resolve, reject) => {
-        server.close((error?: Error) => {
+        issuerServer.close((error?: Error) => {
           if (error) {
             reject(error);
             return;

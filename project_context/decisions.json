@@ -1,7 +1,7 @@
 {
   "project": "DIDENT",
   "version": "1.0",
-  "last_updated": "2026-04-03",
+  "last_updated": "2026-04-07",
   "decisions": [
     {
       "id": "D-001",
@@ -71,6 +71,48 @@
         "System remains fully local/developer-hosted.",
         "Focus remains on SSI fundamentals.",
         "Future features stay in future_foundations.md only."
+      ]
+    },
+    {
+      "id": "D-006",
+      "date": "2026-04-07",
+      "status": "accepted",
+      "category": "backend",
+      "title": "SQLite persistence for BTech-real v1",
+      "decision": "Persist users, sessions, credentials, revocations, and audit logs in backend SQLite storage.",
+      "rationale": "Adds real system behavior and restart resilience with minimal operational complexity suitable for a student project.",
+      "impact": [
+        "Session validity now depends on persisted session records.",
+        "Credential lifecycle state survives backend restart.",
+        "Audit events are retained for debugging/demo evidence."
+      ]
+    },
+    {
+      "id": "D-007",
+      "date": "2026-04-07",
+      "status": "accepted",
+      "category": "security",
+      "title": "Local credential revocation and endpoint throttling",
+      "decision": "Add app-local credential revocation checks and in-memory fixed-window rate limiting on auth/credential endpoints.",
+      "rationale": "Provides practical abuse resistance and credential lifecycle controls without requiring distributed infrastructure.",
+      "impact": [
+        "Revoked credential IDs are rejected during verification.",
+        "High-frequency requests on sensitive endpoints can return 429.",
+        "Security behavior is demonstrable in live demos and tests."
+      ]
+    },
+    {
+      "id": "D-008",
+      "date": "2026-04-07",
+      "status": "accepted",
+      "category": "runtime",
+      "title": "TypeScript-first dev runtime",
+      "decision": "Use npm run dev (tsx) as the standard runtime path; direct dist Node execution is out of scope.",
+      "rationale": "Keeps development workflow stable under current ESM/tooling constraints and matches student-project requirements.",
+      "impact": [
+        "Primary demos and tests rely on dev scripts.",
+        "Build remains required for type-checking and artifact generation.",
+        "Documentation should guide users to dev runtime commands."
       ]
     }
   ]

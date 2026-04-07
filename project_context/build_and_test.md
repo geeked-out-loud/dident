@@ -6,11 +6,14 @@
 # Install dependencies
 npm install
 
-# Build all packages
+# Build all packages (TypeScript project references)
 npm run build
 
 # Run all tests
 npm run test
+
+# Start issuer + backend demo services
+npm run dev
 
 # Clean all build outputs
 npm run clean
@@ -22,56 +25,25 @@ npm run clean
 
 ### ✅ All Packages Build Successfully
 ```
-> @dident/shared@1.0.0 build
-> tsc
-
-> @dident/wallet@1.0.0 build
-> tsc
-
-> @dident/issuer@1.0.0 build
-> tsc
-
-> @dident/app-backend@1.0.0 build
-> tsc
-
-> @dident/app-frontend@1.0.0 build
-> tsc
+> dident@1.0.0 build
+> tsc -b
 ```
 
-**Expected:** No errors, just compilation output for each package.
+**Expected:** No errors, and package outputs are updated through project references.
 
 ---
 
 ### ✅ All Tests Pass
 ```
  PASS  shared/tests/index.test.ts
-  Base58btc Encoding
-    √ encodeBase58btc and decodeBase58btc are inverse operations
-    √ encodeBase58btc handles zero bytes
-  DID Derivation
-    √ deriveDidFromPublicKey creates valid did:dident format
-    √ deriveDidFromPublicKey is deterministic
-    √ validateDidFormat accepts valid DIDs
-    √ validateDidFormat rejects invalid DIDs
-  Challenge Canonicalization
-    √ canonicalizeChallengePayload produces deterministic output
-    √ canonicalizeChallengePayload is valid JSON
-    √ canonicalizeChallengePayload sorts keys
-  Timestamp Validation
-    √ validateTimestamp accepts valid ISO-8601 timestamps
-    √ validateTimestamp rejects invalid timestamps
-    √ isTimestampExpired correctly identifies expired timestamps
-  Test Helpers
-    √ generateSampleDid creates valid DIDs
-    √ generateSampleChallenge creates valid challenges
-    √ generateSampleSignaturePackage creates valid packages
-    √ generateSampleCredential creates valid credentials
-
-Test Suites: 1 passed, 1 total
-Tests:       16 passed, 16 total
+ PASS  wallet/tests/wallet.test.ts
+ PASS  issuer/tests/issuer.test.ts
+ PASS  app/backend/tests/auth.test.ts
+ PASS  app/backend/tests/e2e.test.ts
+ PASS  app/backend/tests/env-validation.test.ts
 ```
 
-**Expected:** 16/16 tests pass. No failures.
+**Expected:** All suites pass with no failures.
 
 ---
 
@@ -81,19 +53,6 @@ npm run build    # Should have ZERO errors
 ```
 
 **Red Flags:** Any `error TS****:` messages mean something is broken.
-
----
-
-### ✅ No Compilation Artifacts in Source Code
-```
-shared/src/          ← Only .ts files here (no .js, .d.ts)
-wallet/src/          ← Only .ts files here
-issuer/src/          ← Only .ts files here
-app/backend/src/     ← Only .ts files here
-app/frontend/src/    ← Only .ts files here
-```
-
-**Red Flag:** If you see `.js` or `.d.ts` files in `src/`, something is misconfigured. Run `npm run clean` and rebuild.
 
 ---
 
@@ -129,6 +88,12 @@ npm run test -w @dident/shared
 
 # Clean only issuer
 npm run clean -w @dident/issuer
+
+# Start only backend
+npm run dev -w @dident/app-backend
+
+# Start only issuer
+npm run dev -w @dident/issuer
 ```
 
 ---
@@ -137,13 +102,13 @@ npm run clean -w @dident/issuer
 
 ### "Cannot find module '@dident/shared'"
 - Run `npm install` in root
-- Verify `tsconfig.json` has path mappings for `@dident/*`
+- Verify package references build completed (`npm run build`)
 - Restart your IDE/editor
 
 ### "File not under rootDir"
 - This usually means `tsconfig.json` has conflicting `include`/`exclude` patterns
-- Each package's `tsconfig.json` should NOT have `include` or `exclude`—let the root define them
-- Verify per-package configs only have `"extends": "../tsconfig.json"` and `"outDir"`
+- Verify package `rootDir` is package-local and project references are correct
+- Verify imports come from package entrypoints, not deep source paths where avoidable
 
 ### Build succeeds but tests fail
 - Make sure you're using the same Node version everywhere
@@ -153,13 +118,17 @@ npm run clean -w @dident/issuer
 - Run `npm run clean` to remove all build artifacts
 - Then `npm run build` to rebuild fresh
 
+### "node app/backend/dist/index.js" fails with ESM module resolution
+- Use dev mode entrypoint instead: `npm run dev` (or package-level dev scripts)
+- The current workflow is TypeScript-first runtime via `tsx`
+
 ---
 
 ## What Each Team Member Should Do
 
 | Phase | Member | Commands | Expected Output |
 |-------|--------|----------|-----------------|
-| 1 (Shared) | M | `npm run build && npm test` | ✅ All 16 tests pass |
+| 1 (Shared) | M | `npm run build && npm test` | ✅ Shared tests pass |
 | 2 (Wallet) | G | `npm run build -w @dident/wallet && npm test -w @dident/wallet` | ✅ Wallet tests pass |
 | 3 (Issuer) | J | `npm run build -w @dident/issuer && npm test -w @dident/issuer` | ✅ Issuer tests pass |
 | 4 (Backend) | S | `npm run build -w @dident/app-backend && npm test -w @dident/app-backend` | ✅ Backend tests pass |

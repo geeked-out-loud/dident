@@ -11,6 +11,10 @@ import {
 } from "@dident/shared";
 import { SESSION_SECRET, SESSION_TTL_MS } from "./config";
 import { ChallengeManager } from "./challenge";
+import {
+  InMemorySessionRepository,
+  type SessionRepository,
+} from "./storage";
 
 interface SessionPayload {
   did: DidString;
@@ -22,7 +26,9 @@ export class AuthService {
   constructor(
     private readonly challengeManager: ChallengeManager,
     private readonly sessionTtlMs: number = SESSION_TTL_MS,
-    private readonly sessionSecret: string = SESSION_SECRET
+    private readonly sessionSecret: string = SESSION_SECRET,
+    private readonly sessionRepository: SessionRepository =
+      new InMemorySessionRepository()
   ) {}
 
   public verifySignaturePackage(
@@ -92,8 +98,16 @@ export class AuthService {
     const payloadPart = toBase64Url(JSON.stringify(payload));
     const data = `${headerPart}.${payloadPart}`;
     const signature = this.sign(data);
+    const token = `${data}.${signature}`;
 
-    return `${data}.${signature}`;
+    this.sessionRepository.createSession({
+      token,
+      did,
+      iat: payload.iat,
+      exp: payload.exp,
+    });
+
+    return token;
   }
 
   public verifySessionToken(token: string): { did: DidString } | null {
@@ -120,7 +134,18 @@ export class AuthService {
         return null;
       }
 
-      if (Date.now() >= payload.exp) {
+      const now = Date.now();
+      if (now >= payload.exp) {
+        return null;
+      }
+
+      this.sessionRepository.deleteExpiredSessions(now);
+      const persistedSession = this.sessionRepository.getSession(token);
+      if (!persistedSession) {
+        return null;
+      }
+
+      if (persistedSession.did !== payload.did || now >= persistedSession.exp) {
         return null;
       }
 

@@ -1,25 +1,27 @@
 import { randomUUID } from "crypto";
 import { getCurrentTimestamp, type DidString } from "@dident/shared";
+import {
+  InMemoryUserRepository,
+  type StoredUser,
+  type UserRepository,
+} from "./storage";
 
-export interface User {
-  id: string;
-  did: DidString;
-  username: string;
-  roles: string[];
-  createdAt: string;
-  lastLoginAt: string;
-}
+export interface User extends StoredUser {}
 
 export class UserService {
-  private readonly usersByDid = new Map<DidString, User>();
+  constructor(
+    private readonly userRepository: UserRepository = new InMemoryUserRepository()
+  ) {}
 
   public getOrCreateUser(did: DidString, username: string): User {
-    const existing = this.usersByDid.get(did);
+    const existing = this.userRepository.getUserByDid(did);
     if (existing) {
       existing.lastLoginAt = getCurrentTimestamp();
       if (username && username.trim().length > 0) {
         existing.username = username.trim();
       }
+
+      this.userRepository.putUser(existing);
       return existing;
     }
 
@@ -33,16 +35,16 @@ export class UserService {
       lastLoginAt: now,
     };
 
-    this.usersByDid.set(did, user);
+    this.userRepository.putUser(user);
     return user;
   }
 
   public getUserByDid(did: DidString): User | null {
-    return this.usersByDid.get(did) ?? null;
+    return this.userRepository.getUserByDid(did);
   }
 
   public updateUserRoles(did: DidString, roles: string[]): void {
-    const user = this.usersByDid.get(did);
+    const user = this.userRepository.getUserByDid(did);
     if (!user) {
       return;
     }
@@ -50,5 +52,7 @@ export class UserService {
     user.roles = Array.from(
       new Set(roles.map((role) => role.trim()).filter((role) => role.length > 0))
     );
+
+    this.userRepository.putUser(user);
   }
 }
