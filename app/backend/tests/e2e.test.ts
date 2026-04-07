@@ -3,8 +3,8 @@ import { type AuthChallenge } from "../../../shared/src/index";
 import { createIssuerApp, issuer } from "../../../issuer/src/index";
 import { wallet } from "../../../wallet/src/index";
 import { clearIdentity } from "../../../wallet/src/identity";
-import { createBackendApp, createBackendServices } from "../src/api";
-import { IssuerClient } from "../src/issuer-client";
+import { createBackendApp, createBackendServices } from "../src/idp/api";
+import { IssuerClient } from "../src/idp/issuer-client";
 
 describe("App Backend E2E", () => {
   beforeEach(() => {
@@ -31,7 +31,7 @@ describe("App Backend E2E", () => {
 
       const identity = await wallet.createIdentity();
 
-      const challengeResponse = await fetch(`${baseUrl}/auth/challenge`, {
+      const challengeResponse = await fetch(`${baseUrl}/idp/auth/challenge`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ did: identity.did }),
@@ -42,7 +42,7 @@ describe("App Backend E2E", () => {
 
       const signaturePackage = await wallet.signChallenge(challenge);
 
-      const verifyResponse = await fetch(`${baseUrl}/auth/verify`, {
+      const verifyResponse = await fetch(`${baseUrl}/idp/auth/verify`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ signaturePackage, challenge }),
@@ -59,7 +59,7 @@ describe("App Backend E2E", () => {
       expect(verifyBody.sessionToken).toBeTruthy();
       expect(verifyBody.user.did).toBe(identity.did);
 
-      const replayResponse = await fetch(`${baseUrl}/auth/verify`, {
+      const replayResponse = await fetch(`${baseUrl}/idp/auth/verify`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ signaturePackage, challenge }),
@@ -67,7 +67,7 @@ describe("App Backend E2E", () => {
 
       expect(replayResponse.status).toBe(401);
 
-      const sessionCheckResponse = await fetch(`${baseUrl}/auth/session`, {
+      const sessionCheckResponse = await fetch(`${baseUrl}/idp/auth/session`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token: verifyBody.sessionToken }),
@@ -81,7 +81,7 @@ describe("App Backend E2E", () => {
       expect(sessionCheckBody.valid).toBe(true);
       expect(sessionCheckBody.user?.did).toBe(identity.did);
 
-      const meResponse = await fetch(`${baseUrl}/me`, {
+      const meResponse = await fetch(`${baseUrl}/idp/me`, {
         method: "GET",
         headers: {
           authorization: `Bearer ${verifyBody.sessionToken}`,
@@ -92,7 +92,7 @@ describe("App Backend E2E", () => {
       const meBody = (await meResponse.json()) as { did: string };
       expect(meBody.did).toBe(identity.did);
 
-      const issueResponse = await fetch(`${baseUrl}/credentials/issue`, {
+      const issueResponse = await fetch(`${baseUrl}/idp/credentials/issue`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -108,7 +108,7 @@ describe("App Backend E2E", () => {
       };
       expect(issuedCredential.id).toBeTruthy();
 
-      const verifyCredentialResponse = await fetch(`${baseUrl}/credentials/verify`, {
+      const verifyCredentialResponse = await fetch(`${baseUrl}/idp/credentials/verify`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -125,7 +125,7 @@ describe("App Backend E2E", () => {
       expect(verifyCredentialBody.verified).toBe(true);
       expect(verifyCredentialBody.roles).toEqual(["member", "writer"]);
 
-      const revokeResponse = await fetch(`${baseUrl}/credentials/revoke`, {
+      const revokeResponse = await fetch(`${baseUrl}/idp/credentials/revoke`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -141,7 +141,7 @@ describe("App Backend E2E", () => {
       const revokeBody = (await revokeResponse.json()) as { revoked: boolean };
       expect(revokeBody.revoked).toBe(true);
 
-      const verifyRevokedResponse = await fetch(`${baseUrl}/credentials/verify`, {
+      const verifyRevokedResponse = await fetch(`${baseUrl}/idp/credentials/verify`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({

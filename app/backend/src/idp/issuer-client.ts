@@ -1,5 +1,5 @@
 import { type DidString, type VerifiableCredential } from "@dident/shared";
-import { ISSUER_PUBLIC_KEY, ISSUER_URL } from "./config";
+import { ISSUER_PUBLIC_KEY, ISSUER_URL } from "../config/index";
 
 export class IssuerClient {
   private cachedIssuerPublicKey: string = ISSUER_PUBLIC_KEY;

@@ -7,7 +7,7 @@ import {
   type AuthChallenge,
   type DidString,
 } from "@dident/shared";
-import { CHALLENGE_TTL_MS } from "./config";
+import { CHALLENGE_TTL_MS } from "../config/index";
 
 export class ChallengeManager {
   private readonly challenges = new Map<string, AuthChallenge>();

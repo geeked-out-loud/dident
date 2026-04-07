@@ -4,7 +4,7 @@ import {
   InMemoryUserRepository,
   type StoredUser,
   type UserRepository,
-} from "./storage";
+} from "../platform/storage";
 
 export interface User extends StoredUser {}
 

@@ -6,7 +6,7 @@ import {
   type DidString,
   type VerifiableCredential,
 } from "@dident/shared";
-import { ISSUER_PUBLIC_KEY } from "./config";
+import { ISSUER_PUBLIC_KEY } from "../config/index";
 
 type CredentialSigningPayload = Omit<VerifiableCredential, "proof"> & {
   proof: Omit<CredentialProof, "jws">;

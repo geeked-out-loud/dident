@@ -9,6 +9,8 @@
     "test": "jest",
     "test:all": "npm run test -w @dident/shared && npm run test -w @dident/wallet && npm run test -w @dident/issuer && npm run test -w @dident/app-backend && npm run test -w @dident/app-frontend",
     "dev": "concurrently -k -n ISSUER,BACKEND \"npm:dev:issuer\" \"npm:dev:backend\"",
+    "dev:usecase": "tsx examples/rbac-identity-usecase/server.ts",
+    "dev:full": "concurrently -k -n ISSUER,BACKEND,USECASE \"npm:dev:issuer\" \"npm:dev:backend\" \"npm:dev:usecase\"",
     "dev:issuer": "npm run dev -w @dident/issuer",
     "dev:backend": "npm run dev -w @dident/app-backend",
     "clean": "npm run clean -w @dident/shared && npm run clean -w @dident/wallet && npm run clean -w @dident/issuer && npm run clean -w @dident/app-backend && npm run clean -w @dident/app-frontend"

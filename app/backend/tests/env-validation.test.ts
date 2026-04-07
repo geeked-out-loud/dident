@@ -1,4 +1,4 @@
-import { validateBackendEnvironment } from "../src/env-validation";
+import { validateBackendEnvironment } from "../src/config/env-validation";
 
 describe("validateBackendEnvironment", () => {
   it("accepts valid env values", () => {

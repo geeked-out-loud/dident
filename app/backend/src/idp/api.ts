@@ -6,7 +6,7 @@ import {
   type VerifiableCredential,
 } from "@dident/shared";
 import express, { type Express, type Request, type Response } from "express";
-import { AuditService } from "./audit";
+import { AuditService } from "../platform/audit";
 import { AuthService } from "./auth";
 import { ChallengeManager } from "./challenge";
 import { CredentialService } from "./credential-service";
@@ -18,12 +18,12 @@ import {
   AUTH_VERIFY_RATE_LIMIT_MAX,
   CREDENTIAL_ISSUE_RATE_LIMIT_MAX,
   CREDENTIAL_VERIFY_RATE_LIMIT_MAX,
-} from "./config";
+} from "../config/index";
 import { CredentialVerifier } from "./credentials";
 import { IssuerClient } from "./issuer-client";
 import { authMiddleware, type AuthenticatedRequest } from "./middleware";
-import { createRateLimitMiddleware, InMemoryRateLimiter } from "./rate-limit";
-import { SqlitePersistence } from "./storage";
+import { createRateLimitMiddleware, InMemoryRateLimiter } from "../platform/rate-limit";
+import { SqlitePersistence } from "../platform/storage";
 import { UserService } from "./user";
 
 type RouteRegistrar = Pick<Express, "post" | "get">;

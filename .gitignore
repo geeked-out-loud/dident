@@ -1,41 +1,39 @@
 node_modules/
+
+# Build artifacts
 dist/
+build/
+.cache/
+.tsbuildinfo
+*.js
+*.js.map
 *.d.ts
+*.d.ts.map
 !app/backend/src/express-shim.d.ts
 !issuer/src/express-shim.d.ts
-*.js
-*.d.ts.map
-*.js.map
-.DS_Store
+
+# Runtime data
+app/backend/data/
+app/backend/data/**
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
 *.log
+
+# Coverage
+.nyc_output/
+coverage/
+
+# Environment files
 .env
 .env.local
-.idea
-.vscode
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+.vs/
 *.swp
 *.swo
 *~
-.nyc_output
-coverage/
-app/backend/data/
-
-# Cached build outputs
-build/
-.tsbuildinfo
-.cache/
-
-# IDEs
-.vs/
-vscode-settings.json*.swo
-*~
-.nyc_output
-coverage/
-
-# Cached build outputs
-build/
-.tsbuildinfo
-.cache/
-
-# IDEs
-.vs/
-vscode-settings.json

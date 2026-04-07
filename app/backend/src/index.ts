@@ -1,8 +1,8 @@
 import type { AuthChallenge, AuthSignaturePackage, DidString } from "@dident/shared";
 import type { Server } from "express";
-import { createBackendApp, createBackendServices } from "./api";
-import { APP_BACKEND_PORT } from "./config";
-import { validateBackendEnvironment } from "./env-validation";
+import { createBackendApp, createBackendServices } from "./idp/api";
+import { APP_BACKEND_PORT } from "./config/index";
+import { validateBackendEnvironment } from "./config/env-validation";
 
 export interface AppBackendBoundary {
   createChallenge(did: string): Promise<AuthChallenge>;

@@ -9,12 +9,12 @@ import {
   type AuthSignaturePackage,
   type DidString,
 } from "@dident/shared";
-import { SESSION_SECRET, SESSION_TTL_MS } from "./config";
+import { SESSION_SECRET, SESSION_TTL_MS } from "../config/index";
 import { ChallengeManager } from "./challenge";
 import {
   InMemorySessionRepository,
   type SessionRepository,
-} from "./storage";
+} from "../platform/storage";
 
 interface SessionPayload {
   did: DidString;

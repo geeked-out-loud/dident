@@ -1,7 +1,7 @@
 import { getCurrentTimestamp, type DidString, type VerifiableCredential } from "@dident/shared";
 import { CredentialVerifier } from "./credentials";
 import { IssuerClient } from "./issuer-client";
-import type { CredentialRepository } from "./storage";
+import type { CredentialRepository } from "../platform/storage";
 
 export interface CredentialVerificationResult {
   verified: boolean;

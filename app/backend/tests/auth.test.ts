@@ -8,9 +8,9 @@ import {
 } from "../../../shared/src/index";
 import { wallet } from "../../../wallet/src/index";
 import { clearIdentity } from "../../../wallet/src/identity";
-import { AuthService } from "../src/auth";
-import { ChallengeManager } from "../src/challenge";
-import { CredentialVerifier } from "../src/credentials";
+import { AuthService } from "../src/idp/auth";
+import { ChallengeManager } from "../src/idp/challenge";
+import { CredentialVerifier } from "../src/idp/credentials";
 import { Issuer } from "../../../issuer/src/issuer";
 
 describe("ChallengeManager", () => {
